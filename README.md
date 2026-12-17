@@ -28,16 +28,6 @@
 
 报告区分直接检测结果、项目成员反馈和待验证事项。后续到货验收、编号、组装与调试将沿用这一方式记录。
 
-## 本地同步推送
-
-仓库根目录提供了 `sync_push.ps1`。以后在项目根目录修改报告或文档后，可以运行：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\sync_push.ps1
-```
-
-脚本会先检查差异，只暂存 `CHANGELOG.md`、`README.md`、`reports/` 和 `sync_push.ps1`，提交后推送到 `origin/main`。本地 `orca_core-0.14.0/`、实际 `config.yaml`、`HANDOFF.md`、下载包和 `FD.exe` 不会被自动提交。
-
 ## 已验证的软件准备方式
 
 以下命令用于 **Anaconda Prompt**。本项目采用 Python 3.13.0 和 ORCA Core 0.14.0；安装成功不等于整手硬件调试完成。
