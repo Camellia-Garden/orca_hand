@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORCA V2 仿真与续训入门</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0c1420;
+      --panel: #142131;
+      --line: #344558;
+      --ink: #eef4fa;
+      --muted: #b7c7d9;
+      --accent: #9be6cc;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--ink); font: 16px/1.75 "Segoe UI", "Microsoft YaHei", sans-serif; }
+    a { color: var(--accent); text-underline-offset: 4px; }
+    header, main, nav { width: min(1040px, calc(100% - 36px)); margin-inline: auto; }
+    header { padding: 42px 0 22px; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1 { font-size: clamp(30px, 5vw, 47px); line-height: 1.2; letter-spacing: .02em; }
+    h2 { font-size: 25px; line-height: 1.4; margin-bottom: 13px; }
+    h3 { font-size: 17px; margin: 17px 0 7px; }
+    p + p { margin-top: 10px; }
+    header p { color: var(--muted); margin: 12px 0 16px; max-width: 52em; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 18px; }
+    nav a, .actions a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; }
+    main { padding-bottom: 42px; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 15px; padding: clamp(15px, 3vw, 26px); scroll-margin-top: 12px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 11px 0; }
+    .muted, figcaption { color: var(--muted); }
+    .path { display: block; overflow-wrap: anywhere; color: var(--accent); margin-bottom: 9px; }
+    .command { border: 1px solid var(--line); border-radius: 7px; margin: 8px 0 12px; background: #0b121e; overflow: hidden; }
+    .command header { width: 100%; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
+    .command header span { color: var(--muted); font-size: 13px; }
+    button, input, select { font: inherit; }
+    button { color: #132d27; background: var(--accent); padding: 2px 12px; border: 1px solid transparent; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+    :focus-visible { outline: 2px solid #ffdb83; outline-offset: 3px; }
+    pre { margin: 0; padding: 11px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    code { font: 0.88em/1.65 Consolas, monospace; }
+    ol, ul { margin: 8px 0 10px; padding-left: 1.5em; }
+    li + li { margin-top: 4px; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin: 15px 0; }
+    label { display: grid; gap: 4px; }
+    input, select { border: 1px solid var(--line); border-radius: 5px; padding: 5px 8px; background: #0b121e; color: var(--ink); width: 100%; min-width: 0; }
+    details { margin: 8px 0; border-top: 1px solid var(--line); padding-top: 7px; }
+    summary { color: var(--accent); cursor: pointer; }
+    figure { max-width: 800px; margin-top: 12px; }
+    img { display: block; width: 100%; border-radius: 6px; }
+    figcaption { padding-top: 4px; font-size: 14px; }
+    #copy-status { min-height: 1.7em; position: fixed; bottom: 12px; right: 12px; background: #192c42; padding: 2px 9px; border-radius: 5px; }
+    #copy-status:empty { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ORCA V2 仿真与续训入门</h1>
+    <p>先在 MuJoCo 里打开手和方块，再让首轮模型演示。看清楚它在哪种起点失败之后，再选一组条件接着练。</p>
+    <code class="path" id="project-path">ORCA Hand 项目根目录</code>
+    <div class="actions">
+      <a href="./">查看训练目录</a>
+      <a href="runs/">查看本地运行记录</a>
+      <a href="README.md">环境安装说明</a>
+      <a href="../reports/2026-12-30-ORCA-V2翻方块PPO首轮实测.md">首轮实测报告</a>
+    </div>
+  </header>
+  <nav aria-label="本页步骤">
+    <a href="#folder">找到文件</a>
+    <a href="#viewer">打开 3D 仿真</a>
+    <a href="#training">接着训练</a>
+    <a href="#results">看结果</a>
+  </nav>
+  <main>
+    <section id="folder">
+      <h2>1. 从文件夹开始</h2>
+      <ol>
+        <li>在资源管理器进入项目的 <code>training</code> 文件夹，双击 <code>打开ORCA仿真.cmd</code> 就能打开 3D 窗口。</li>
+        <li>要运行下面的其他命令，按 <kbd>Win</kbd> + <kbd>X</kbd> 打开终端，使用 <strong>PowerShell</strong> 标签页。也可在资源管理器地址栏输入 <code>powershell</code> 后按回车。</li>
+        <li>点击命令旁的「复制命令」，粘贴到 PowerShell 后执行。通过本地文件打开本页时，项目命令会自动带上切换到项目根目录的第一行。</li>
+      </ol>
+      <div class="command">
+        <header><span>切到项目根目录，并用资源管理器打开训练目录</span><button type="button" data-copy="folder-code">复制命令</button></header>
+        <pre><code id="folder-code" data-root>Invoke-Item -LiteralPath '.\training'</code></pre>
+      </div>
+      <p class="muted">根目录是包含 <code>README.md</code> 和 <code>training</code> 的那一层。命令直接调用 <code>training\.venv</code> 中的 Python，无需手动激活 Conda 环境。</p>
+    </section>
+    <section id="viewer">
+      <h2>2. 打开 3D 仿真</h2>
+      <p>MuJoCo 负责算物理和显示画面，ORCA 官方场景提供 V2 右手、方块和初始姿势。窗口里可用鼠标拖动旋转视角，用滚轮缩放。关闭窗口即可退出。</p>
+      <h3>先看场景</h3>
+      <p>打开后手指保持在初始位姿，方便观察手掌和方块。窗口初始化可能需要几秒。</p>
+      <div class="command">
+        <header><span>打开可旋转的 3D 窗口</span><button type="button" data-copy="scene-code">复制命令</button></header>
+        <pre><code id="scene-code" data-root>&amp; '.\training\.venv\Scripts\python.exe' '.\training\view_cube.py'</code></pre>
+      </div>
+      <h3>再让首轮策略动起来</h3>
+      <p><code>model.zip</code> 是训练得到的策略。下面用它重放上次成功的侧面起点。每轮结束后会稍作停留，再回到同一起点。去掉 <code>--start random --seed 30006</code> 就会从官方红面朝下的起点演示。</p>
+      <div class="command">
+        <header><span>让 PPO 模型在 3D 窗口循环翻方块</span><button type="button" data-copy="policy-code">复制命令</button></header>
+        <pre><code id="policy-code" data-root>&amp; '.\training\.venv\Scripts\python.exe' '.\training\view_cube.py' --model '.\training\runs\v2-cube-ppo-200k\model.zip' --start random --seed 30006</code></pre>
+      </div>
+      <details>
+        <summary>看首轮成功样例和固定起点的回放</summary>
+        <div class="actions">
+          <a href="runs/v2-cube-ppo-200k/replay-random-30006.gif">侧面起点 · 成功</a>
+          <a href="runs/v2-cube-ppo-200k/replay-down-30000.gif">红面朝下 · 超时</a>
+        </div>
+        <figure id="preview">
+          <img src="runs/v2-cube-ppo-200k/replay-success-last-frame.png" alt="同一侧面起点的训练前后对照，训练后将红面翻到距正上方 11.8 度">
+          <figcaption>同一个侧面起点，左边的未训练策略超时，右边的首轮 PPO 达到 11.8°。</figcaption>
+        </figure>
+      </details>
+      <details>
+        <summary>场景文件、训练脚本和模型各放在哪里</summary>
+        <ul>
+          <li><a href=".upstream/orca_sim/src/orca_sim/scenes/v2/">官方场景目录</a>里的 <code>scene_right_cube_orientation.xml</code> 定义右手和方块的布局。</li>
+          <li><code>training\view_cube.py</code> 打开窗口，<code>training\train_cube.py</code> 运行训练。两者加载同一个 V2 右手任务。</li>
+          <li><a href="runs/v2-cube-ppo-200k/">首轮结果目录</a>里的 <code>model.zip</code> 是策略文件，<code>metrics.json</code> 是评估记录。</li>
+        </ul>
+      </details>
+    </section>
+    <section id="training">
+      <h2>3. 接着练一个薄弱场景</h2>
+      <p>「补偿训练」在这里指<strong>读取上次模型，用更多针对性样本继续训练</strong>。首轮最明显的薄弱点是红面朝下。可以保留这个朝向，让方块起始位置在水平两个方向各偏移最多 2 mm，看看练习后能否翻到正上方。</p>
+      <p>每个环境步里，策略先读取关节和方块状态，再给各关节下目标。仿真算出动作结果，官方任务按红面朝向、方块高度和是否掉落打分，PPO 用收集到的样本更新策略。</p>
+      <ol>
+        <li>先选「试跑续训」走一遍。它会读取 200,704 步的模型，额外练 256 步，用来确认续训和保存能工作。评估训练效果时用后面的长跑结果。</li>
+        <li>再选「专项续训」练红面朝下。想练不同朝向时，改选「随机朝向」。每次生成带时间戳的新结果目录。</li>
+        <li>训练期间在 PowerShell 看步数和速度。训练完出现 <code>Run folder</code> 后，就可以用下方命令打开结果。</li>
+      </ol>
+      <div class="fields">
+        <label>训练方案
+          <select id="plan">
+            <option value="smoke">试跑续训 · 256 步</option>
+            <option value="focus">专项续训 · 红面朝下</option>
+            <option value="varied">专项续训 · 随机朝向</option>
+          </select>
+        </label>
+        <label>额外训练步数 <input id="steps" type="number" min="1" step="1" required value="256"></label>
+      </div>
+      <p id="training-hint" class="muted" aria-live="polite"></p>
+      <div class="command">
+        <header><span>从首轮 model.zip 续训</span><button type="button" data-copy="train-code">复制命令</button></header>
+        <pre><code id="train-code">正在生成 PowerShell 命令。</code></pre>
+      </div>
+      <details>
+        <summary>命令里的几个参数</summary>
+        <ul>
+          <li><code>--resume-from</code> 选择起始模型。以后接着练第二轮，可以把这里的路径改成第二轮的 <code>model.zip</code>。</li>
+          <li><code>--steps</code> 是本次额外训练的步数，实际会按一批完整采样向上取整。</li>
+          <li><code>--train-start down</code> 从红面朝下开始。<code>random</code> 会随机初始朝向。<code>--xy-jitter-mm</code> 设定水平初始位置的扰动范围。</li>
+          <li><code>--out</code> 指定新结果目录。使用旧目录名时脚本会停止并提示换名。</li>
+        </ul>
+      </details>
+      <details>
+        <summary>如果你说的是补偿真机误差</summary>
+        <p>真机补偿要先测量误差。例如给某关节一个目标角度，用独立关节传感器或相机测到真实角度，再分析零位偏差、回程间隙和负载变化。当前这套仿真命令只训练翻方块策略；测量和修正舵机误差需要真机完成张紧、限位和校准，并使用真实反馈。</p>
+      </details>
+    </section>
+    <section id="results">
+      <h2>4. 打开结果，再决定练什么</h2>
+      <ol>
+        <li>双击结果目录里的 <code>metrics.json</code>，或者用记事本打开。看 <code>before_training</code> 和 <code>after_training</code>，分别表示本轮开始和结束时的表现。</li>
+        <li>先比较 <code>nominal</code>（红面朝下）是否达到 15°，以及 <code>randomized</code>（随机起点）的成功次数和掉落次数。固定起点如果只测了 1 次，结果是一次演示；随机起点的统计来自多次评估。</li>
+        <li>用新目录的 <code>model.zip</code> 播放新策略。角度越小表示红面越接近向上。官方场景在首次进入 15° 阈值时结束，稳稳保持还需另外测试。</li>
+      </ol>
+      <div class="command">
+        <header><span>在执行续训的同一个 PowerShell 标签页里打开本轮目录</span><button type="button" data-copy="open-run">复制命令</button></header>
+        <pre><code id="open-run">Invoke-Item -LiteralPath $orcaRun</code></pre>
+      </div>
+      <div class="command">
+        <header><span>在同一个 PowerShell 标签页里播放本轮模型</span><button type="button" data-copy="play-run">复制命令</button></header>
+        <pre><code id="play-run" data-root>&amp; '.\training\.venv\Scripts\python.exe' '.\training\view_cube.py' --model (Join-Path $orcaRun 'model.zip')</code></pre>
+      </div>
+      <p class="muted">如果已关掉原标签页，先从 <a href="runs/">运行目录</a> 找到那一轮，再把 <code>$orcaRun</code> 设置为终端打印的目录路径，例如 <code>$orcaRun = 'D:\…\training\runs\resume-…'</code>。</p>
+    </section>
+  </main>
+  <div id="copy-status" role="status" aria-live="polite"></div>
+  <script>
+    const rootUrl = new URL('../', window.location.href);
+    let projectPath = '';
+    if (rootUrl.protocol === 'file:') {
+      const pathname = decodeURIComponent(rootUrl.pathname).replace(/\/$/, '');
+      if (/^\/[A-Za-z]:\//.test(pathname)) {
+        projectPath = pathname.slice(1).replaceAll('/', '\\');
+      } else if (rootUrl.hostname) {
+        projectPath = '\\\\' + rootUrl.hostname + pathname.replaceAll('/', '\\');
+      }
+    }
+    const escapePowerShell = (value) => "'" + value.replaceAll("'", "''") + "'";
+    const projectCommand = projectPath ? 'Set-Location -LiteralPath ' + escapePowerShell(projectPath) + '\n' : '';
+    if (projectPath) document.getElementById('project-path').textContent = projectPath;
+    document.querySelectorAll('[data-root]').forEach((code) => { code.textContent = projectCommand + code.textContent; });
+    const preview = document.getElementById('preview');
+    const previewImage = preview.querySelector('img');
+    previewImage.addEventListener('error', () => { preview.hidden = true; });
+    if (previewImage.complete && !previewImage.naturalWidth) preview.hidden = true;
+
+    const plans = {
+      smoke: {steps: 256, rollout: 128, evals: 4, start: 'down', jitter: 2, hint: '快速验证续训流程。4 个随机评估起点只用于检查运行结果。'},
+      focus: {steps: 100000, rollout: 1024, evals: 32, start: 'down', jitter: 2, hint: '针对红面朝下失败进行追加训练。起点在水平面内略有变化，评估仍使用首轮的固定与随机条件。'},
+      varied: {steps: 100000, rollout: 1024, evals: 32, start: 'random', jitter: 5, hint: '用多种起始朝向及位置变化继续训练，适合检查策略在不同摆放条件下的表现。'}
+    };
+    const planChoice = document.getElementById('plan');
+    const steps = document.getElementById('steps');
+    const trainCode = document.getElementById('train-code');
+    const trainCopy = document.querySelector('[data-copy="train-code"]');
+    function updateTraining() {
+      const plan = plans[planChoice.value];
+      const hint = document.getElementById('training-hint');
+      trainCopy.disabled = !steps.validity.valid || !Number.isSafeInteger(steps.valueAsNumber);
+      if (trainCopy.disabled) {
+        trainCode.textContent = '请输入大于零的整数步数。';
+        hint.textContent = plan.hint;
+        return;
+      }
+      hint.textContent = plan.hint + ' 预计实际采样 ' +
+        (Math.ceil(steps.valueAsNumber / (2 * plan.rollout)) * 2 * plan.rollout).toLocaleString('zh-CN') + ' 步。';
+      trainCode.textContent = projectCommand + [
+        "$env:OMP_NUM_THREADS = '1'",
+        "$env:MKL_NUM_THREADS = '1'",
+        "$env:OPENBLAS_NUM_THREADS = '1'",
+        "$orcaRun = Join-Path (Get-Location).Path ('training\\runs\\resume-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))",
+        "& '.\\training\\.venv\\Scripts\\python.exe' -u '.\\training\\train_cube.py'" +
+          " --resume-from '.\\training\\runs\\v2-cube-ppo-200k\\model.zip'" +
+          ' --steps ' + steps.valueAsNumber + ' --envs 2 --rollout ' + plan.rollout +
+          ' --train-start ' + plan.start + ' --xy-jitter-mm ' + plan.jitter +
+          ' --eval-episodes ' + plan.evals + ' --out $orcaRun',
+        'if ($LASTEXITCODE -eq 0) { "Run folder: $orcaRun" }'
+      ].join('\n');
+    }
+    planChoice.addEventListener('change', () => {
+      steps.value = plans[planChoice.value].steps;
+      updateTraining();
+    });
+    steps.addEventListener('input', updateTraining);
+    updateTraining();
+
+    const notice = document.getElementById('copy-status');
+    let noticeTimeout;
+    document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+      const code = document.getElementById(button.dataset.copy);
+      let copied = false;
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(code.textContent);
+          copied = true;
+        }
+      } catch {}
+      if (!copied) {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copied = document.execCommand('copy');
+        if (copied) selection.removeAllRanges();
+      }
+      notice.textContent = copied ? '已复制，可粘贴到 PowerShell。' : '已选中命令，请按 Ctrl+C 复制。';
+      window.clearTimeout(noticeTimeout);
+      noticeTimeout = window.setTimeout(() => { notice.textContent = ''; }, 3600);
+    }));
+  </script>
+</body>
+</html>

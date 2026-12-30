@@ -25,6 +25,7 @@
 
 - [第一阶段报告：环境搭建与舵机通信排查](reports/2026-12-03-环境搭建与舵机排查报告.md)
 - [ORCA V2 翻方块仿真与 PPO 训练](training/README.md)
+- [ORCA 仿真与续训交互指南](training/ORCA仿真与续训入门.html)
 - [ORCA V2 翻方块 PPO 首轮实测](reports/2026-12-30-ORCA-V2翻方块PPO首轮实测.md)
 - [更新记录](CHANGELOG.md)
 

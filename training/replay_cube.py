@@ -71,7 +71,10 @@ def main() -> None:
     settings = json.loads((args.run / "metrics.json").read_text(encoding="utf-8"))
     env = make_env(settings["train_start"])
     try:
-        initial = PPO("MlpPolicy", env, seed=settings["seed"], device="cpu")
+        if settings.get("resume_from"):
+            initial = PPO.load(settings["resume_from"], device="cpu")
+        else:
+            initial = PPO("MlpPolicy", env, seed=settings["seed"], device="cpu")
         trained = PPO.load(args.run / "model.zip", device="cpu")
     finally:
         env.close()
