@@ -1,0 +1,7 @@
+/.bootstrap/
+/.cache/
+/.python/
+/.upstream/
+/.venv/
+/runs/
+__pycache__/
