@@ -26,7 +26,9 @@
 - [第一阶段报告：环境搭建与舵机通信排查](reports/2026-12-03-环境搭建与舵机排查报告.md)
 - [ORCA V2 翻方块仿真与 PPO 训练](training/README.md)
 - [ORCA 仿真与续训交互指南](training/ORCA仿真与续训入门.html)
+- [ORCA 真机部署入门](training/ORCA真机部署入门.md)
 - [ORCA V2 翻方块 PPO 首轮实测](reports/2026-12-30-ORCA-V2翻方块PPO首轮实测.md)
+- [ORCA V2 多组续训对照](reports/2026-12-30-ORCA-V2多组续训对照.md)
 - [更新记录](CHANGELOG.md)
 
 报告区分直接检测结果、项目成员反馈和待验证事项。后续到货验收、编号、组装与调试将沿用这一方式记录。

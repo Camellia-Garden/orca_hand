@@ -9,6 +9,7 @@ from pathlib import Path
 import mujoco
 import numpy as np
 import torch
+from gymnasium import Wrapper
 from gymnasium.wrappers import RescaleAction
 from orca_sim import OrcaHandRightCubeOrientation
 from stable_baselines3 import PPO
@@ -16,7 +17,21 @@ from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
 
 
-def make_env(start: str = "down", xy_jitter_mm: float | None = None) -> Monitor:
+class GoalBonus(Wrapper):
+    """Add a one-time training reward when the official goal ends a round."""
+
+    def __init__(self, env, bonus: float):
+        super().__init__(env)
+        self.bonus = bonus
+
+    def step(self, action):
+        observation, reward, terminated, truncated, info = self.env.step(action)
+        if terminated and info["is_success"] and not info["dropped"]:
+            reward += self.bonus
+        return observation, reward, terminated, truncated, info
+
+
+def make_env(start: str = "down", xy_jitter_mm: float | None = None, goal_bonus: float = 0.0) -> Monitor:
     if xy_jitter_mm is None:
         xy_jitter_mm = 5.0 if start == "random" else 0.0
     env = OrcaHandRightCubeOrientation(
@@ -24,15 +39,18 @@ def make_env(start: str = "down", xy_jitter_mm: float | None = None) -> Monitor:
         initial_red_face=start,
         cube_pos_xy_jitter=xy_jitter_mm / 1000.0,
     )
-    return Monitor(RescaleAction(env, min_action=-1.0, max_action=1.0))
+    normalized = RescaleAction(env, min_action=-1.0, max_action=1.0)
+    return Monitor(GoalBonus(normalized, goal_bonus) if goal_bonus else normalized)
 
 
-def evaluate(model: PPO | None, start: str, episodes: int) -> dict:
-    env = make_env(start)
+def evaluate(
+    model: PPO | None, start: str, episodes: int, *, seed_start: int = 30_000, xy_jitter_mm: float | None = None
+) -> dict:
+    env = make_env(start, xy_jitter_mm)
     records = []
     try:
         for episode in range(episodes):
-            seed = 30_000 + episode
+            seed = seed_start + episode
             observation, _ = env.reset(seed=seed)
             env.action_space.seed(seed)
             episode_return = 0.0
@@ -86,6 +104,7 @@ def main() -> None:
     parser.add_argument("--eval-episodes", type=int, default=32)
     parser.add_argument("--train-start", choices=("down", "random"), default="down")
     parser.add_argument("--xy-jitter-mm", type=float, help="Maximum initial offset along each XY axis")
+    parser.add_argument("--goal-bonus", type=float, default=0.0, help="Optional training-only success bonus")
     parser.add_argument("--resume-from", type=Path, help="Path to a saved ORCA PPO model.zip")
     args = parser.parse_args()
     if min(args.steps, args.envs, args.rollout, args.eval_episodes) < 1:
@@ -97,6 +116,8 @@ def main() -> None:
         xy_jitter_mm = 5.0 if args.train_start == "random" else 0.0
     if not np.isfinite(xy_jitter_mm) or xy_jitter_mm < 0:
         parser.error("xy-jitter-mm must be finite and nonnegative")
+    if not np.isfinite(args.goal_bonus) or args.goal_bonus < 0:
+        parser.error("goal-bonus must be finite and nonnegative")
     if args.resume_from and not args.resume_from.is_file():
         parser.error(f"model not found: {args.resume_from}")
     if args.out.exists():
@@ -105,7 +126,7 @@ def main() -> None:
 
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
-    factories = [partial(make_env, args.train_start, xy_jitter_mm) for _ in range(args.envs)]
+    factories = [partial(make_env, args.train_start, xy_jitter_mm, args.goal_bonus) for _ in range(args.envs)]
     env = DummyVecEnv(factories) if args.envs == 1 else SubprocVecEnv(factories, start_method="spawn")
     try:
         if args.resume_from:
@@ -142,6 +163,7 @@ def main() -> None:
         "envs": args.envs,
         "train_start": args.train_start,
         "xy_jitter_mm": xy_jitter_mm,
+        "goal_bonus": args.goal_bonus,
         "resume_from": str(args.resume_from.resolve()) if args.resume_from else None,
         "starting_steps": starting_steps,
         "rollout_steps_per_env": args.rollout,

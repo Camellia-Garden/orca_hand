@@ -1,0 +1,198 @@
+{
+  "first_seed": 41000,
+  "cases_per_varied_group": 40,
+  "policies": [
+    {
+      "name": "random_actions",
+      "metrics": {
+        "nominal": {
+          "episodes": 1,
+          "successes": 0,
+          "drops": 0,
+          "timeouts": 1,
+          "mean_steps": 200.0,
+          "mean_return": 130.36,
+          "mean_best_angle_deg": 30.69
+        },
+        "red_down_xy_2mm": {
+          "episodes": 40,
+          "successes": 13,
+          "drops": 1,
+          "timeouts": 26,
+          "mean_steps": 168.38,
+          "mean_return": 69.549,
+          "mean_best_angle_deg": 41.67
+        },
+        "random_face_xy_5mm": {
+          "episodes": 40,
+          "successes": 17,
+          "drops": 2,
+          "timeouts": 21,
+          "mean_steps": 156.15,
+          "mean_return": 72.37,
+          "mean_best_angle_deg": 36.92
+        }
+      }
+    },
+    {
+      "name": "v2-cube-ppo-200k",
+      "metrics": {
+        "nominal": {
+          "episodes": 1,
+          "successes": 0,
+          "drops": 0,
+          "timeouts": 1,
+          "mean_steps": 200.0,
+          "mean_return": 79.113,
+          "mean_best_angle_deg": 63.89
+        },
+        "red_down_xy_2mm": {
+          "episodes": 40,
+          "successes": 1,
+          "drops": 0,
+          "timeouts": 39,
+          "mean_steps": 200.0,
+          "mean_return": 95.554,
+          "mean_best_angle_deg": 49.33
+        },
+        "random_face_xy_5mm": {
+          "episodes": 40,
+          "successes": 11,
+          "drops": 0,
+          "timeouts": 29,
+          "mean_steps": 168.8,
+          "mean_return": 80.115,
+          "mean_best_angle_deg": 49.65
+        }
+      }
+    },
+    {
+      "name": "fixed",
+      "metrics": {
+        "nominal": {
+          "episodes": 1,
+          "successes": 0,
+          "drops": 0,
+          "timeouts": 1,
+          "mean_steps": 200.0,
+          "mean_return": 153.854,
+          "mean_best_angle_deg": 25.9
+        },
+        "red_down_xy_2mm": {
+          "episodes": 40,
+          "successes": 3,
+          "drops": 0,
+          "timeouts": 37,
+          "mean_steps": 195.22,
+          "mean_return": 115.43,
+          "mean_best_angle_deg": 47.23
+        },
+        "random_face_xy_5mm": {
+          "episodes": 40,
+          "successes": 16,
+          "drops": 4,
+          "timeouts": 20,
+          "mean_steps": 134.57,
+          "mean_return": 71.832,
+          "mean_best_angle_deg": 34.14
+        }
+      }
+    },
+    {
+      "name": "down-jitter",
+      "metrics": {
+        "nominal": {
+          "episodes": 1,
+          "successes": 0,
+          "drops": 0,
+          "timeouts": 1,
+          "mean_steps": 200.0,
+          "mean_return": 31.149,
+          "mean_best_angle_deg": 82.03
+        },
+        "red_down_xy_2mm": {
+          "episodes": 40,
+          "successes": 1,
+          "drops": 0,
+          "timeouts": 39,
+          "mean_steps": 198.55,
+          "mean_return": 109.091,
+          "mean_best_angle_deg": 53.05
+        },
+        "random_face_xy_5mm": {
+          "episodes": 40,
+          "successes": 11,
+          "drops": 1,
+          "timeouts": 28,
+          "mean_steps": 151.68,
+          "mean_return": 78.73,
+          "mean_best_angle_deg": 45.92
+        }
+      }
+    },
+    {
+      "name": "random",
+      "metrics": {
+        "nominal": {
+          "episodes": 1,
+          "successes": 0,
+          "drops": 0,
+          "timeouts": 1,
+          "mean_steps": 200.0,
+          "mean_return": 111.832,
+          "mean_best_angle_deg": 45.8
+        },
+        "red_down_xy_2mm": {
+          "episodes": 40,
+          "successes": 3,
+          "drops": 0,
+          "timeouts": 37,
+          "mean_steps": 192.65,
+          "mean_return": 100.599,
+          "mean_best_angle_deg": 54.64
+        },
+        "random_face_xy_5mm": {
+          "episodes": 40,
+          "successes": 8,
+          "drops": 0,
+          "timeouts": 32,
+          "mean_steps": 178.78,
+          "mean_return": 88.998,
+          "mean_best_angle_deg": 57.02
+        }
+      }
+    },
+    {
+      "name": "down-jitter-bonus",
+      "metrics": {
+        "nominal": {
+          "episodes": 1,
+          "successes": 0,
+          "drops": 0,
+          "timeouts": 1,
+          "mean_steps": 200.0,
+          "mean_return": 125.916,
+          "mean_best_angle_deg": 53.91
+        },
+        "red_down_xy_2mm": {
+          "episodes": 40,
+          "successes": 3,
+          "drops": 0,
+          "timeouts": 37,
+          "mean_steps": 196.62,
+          "mean_return": 113.39,
+          "mean_best_angle_deg": 47.95
+        },
+        "random_face_xy_5mm": {
+          "episodes": 40,
+          "successes": 11,
+          "drops": 1,
+          "timeouts": 28,
+          "mean_steps": 158.88,
+          "mean_return": 81.171,
+          "mean_best_angle_deg": 42.92
+        }
+      }
+    }
+  ]
+}

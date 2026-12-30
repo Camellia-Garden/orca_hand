@@ -6,75 +6,145 @@
   <title>ORCA V2 仿真与续训入门</title>
   <style>
     :root {
-      color-scheme: dark;
-      --background: #0c1420;
-      --panel: #142131;
-      --line: #344558;
-      --ink: #eef4fa;
-      --muted: #b7c7d9;
-      --accent: #9be6cc;
+      color-scheme: light;
+      --line: #e0e7ef;
+      --ink: #172842;
+      --muted: #4f637d;
+      --blue: #2753bf;
+      --blue-soft: #edf3ff;
+      --green: #126449;
+      --green-soft: #e9f7ef;
+      --violet: #6840a4;
+      --violet-soft: #f3edfc;
+      --amber: #80500c;
+      --amber-soft: #fff4df;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--background); color: var(--ink); font: 16px/1.75 "Segoe UI", "Microsoft YaHei", sans-serif; }
-    a { color: var(--accent); text-underline-offset: 4px; }
-    header, main, nav { width: min(1040px, calc(100% - 36px)); margin-inline: auto; }
-    header { padding: 42px 0 22px; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.75 "Segoe UI", "Microsoft YaHei", sans-serif; }
+    a { color: var(--blue); text-underline-offset: 4px; }
+    .layout { display: grid; grid-template-columns: 226px minmax(0, 1fr); max-width: 1390px; margin-inline: auto; }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 37px 20px 20px; border-right: 1px solid var(--line); background: #f8faff; overflow-y: auto; }
+    .brand { color: var(--ink); font-size: 21px; font-weight: 750; text-decoration: none; }
+    .sidebar-label { color: var(--muted); font-size: 13px; margin: 24px 0 6px; }
+    .sidebar nav { display: grid; gap: 3px; }
+    .sidebar nav a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 7px; font-size: 14px; }
+    .sidebar nav a:hover, .sidebar nav a[aria-current="location"] { color: var(--blue); background: var(--blue-soft); }
+    .sidebar .jump { display: block; font-size: 13px; margin-top: 8px; }
+    main { min-width: 0; width: min(1080px, 100%); padding: 32px clamp(17px, 4.2vw, 58px) 54px; }
     h1, h2, h3, p, figure { margin: 0; }
-    h1 { font-size: clamp(30px, 5vw, 47px); line-height: 1.2; letter-spacing: .02em; }
-    h2 { font-size: 25px; line-height: 1.4; margin-bottom: 13px; }
-    h3 { font-size: 17px; margin: 17px 0 7px; }
+    h1 { font-size: clamp(34px, 4vw, 54px); line-height: 1.12; letter-spacing: -.035em; }
+    h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.25; margin-bottom: 13px; letter-spacing: -.025em; }
+    h3 { font-size: 18px; margin: 20px 0 7px; }
     p + p { margin-top: 10px; }
-    header p { color: var(--muted); margin: 12px 0 16px; max-width: 52em; }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 18px; }
-    nav a, .actions a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; }
-    main { padding-bottom: 42px; }
-    section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 15px; padding: clamp(15px, 3vw, 26px); scroll-margin-top: 12px; }
+    .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(20px, 4vw, 40px); padding: clamp(19px, 3vw, 32px); border: 1px solid #d8e6ff; border-radius: 20px; background: #f1f6ff; }
+    .hero p { color: var(--muted); margin: 14px 0; }
+    .hero figure { margin: 0; }
+    .hero .begin { display: inline-block; padding: 7px 14px; border-radius: 8px; background: var(--blue); color: #fff; text-decoration: none; font-weight: 650; }
+    .actions a { display: inline-block; padding: 5px 11px; border: 1px solid #c7d8fb; background: var(--blue-soft); border-radius: 7px; text-decoration: none; }
+    .actions a:hover { text-decoration: underline; }
+    section { padding: 34px 0 29px; border-bottom: 1px solid var(--line); scroll-margin-top: 18px; }
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 11px 0; }
     .muted, figcaption { color: var(--muted); }
-    .path { display: block; overflow-wrap: anywhere; color: var(--accent); margin-bottom: 9px; }
-    .command { border: 1px solid var(--line); border-radius: 7px; margin: 8px 0 12px; background: #0b121e; overflow: hidden; }
+    .path { display: block; overflow-wrap: anywhere; color: var(--blue); margin-bottom: 9px; }
+    .command { border: 1px solid #dbe4f2; border-radius: 9px; margin: 10px 0 14px; background: #f7faff; overflow: hidden; }
     .command header { width: 100%; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); }
     .command header span { color: var(--muted); font-size: 13px; }
     button, input, select { font: inherit; }
-    button { color: #132d27; background: var(--accent); padding: 2px 12px; border: 1px solid transparent; border-radius: 5px; cursor: pointer; white-space: nowrap; }
-    :focus-visible { outline: 2px solid #ffdb83; outline-offset: 3px; }
+    button { color: #fff; background: var(--blue); padding: 2px 12px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+    button:disabled { color: #42526b; background: #dce4f3; cursor: default; }
+    :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
     pre { margin: 0; padding: 11px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
     code { font: 0.88em/1.65 Consolas, monospace; }
     ol, ul { margin: 8px 0 10px; padding-left: 1.5em; }
     li + li { margin-top: 4px; }
     .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin: 15px 0; }
     label { display: grid; gap: 4px; }
-    input, select { border: 1px solid var(--line); border-radius: 5px; padding: 5px 8px; background: #0b121e; color: var(--ink); width: 100%; min-width: 0; }
+    input, select { border: 1px solid #b5c4d9; border-radius: 6px; padding: 5px 8px; background: #fff; color: var(--ink); width: 100%; min-width: 0; }
     details { margin: 8px 0; border-top: 1px solid var(--line); padding-top: 7px; }
-    summary { color: var(--accent); cursor: pointer; }
+    summary { color: var(--blue); cursor: pointer; }
     figure { max-width: 800px; margin-top: 12px; }
-    img { display: block; width: 100%; border-radius: 6px; }
+    figure[hidden] { display: none; }
+    img { display: block; width: 100%; height: auto; border-radius: 10px; }
     figcaption { padding-top: 4px; font-size: 14px; }
-    #copy-status { min-height: 1.7em; position: fixed; bottom: 12px; right: 12px; background: #192c42; padding: 2px 9px; border-radius: 5px; }
+    .frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+    .frames figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .frames img { border-radius: 0; }
+    .frames figcaption { padding: 8px 11px 11px; }
+    .frames strong { display: block; color: var(--ink); }
+    .callout { padding: 13px 15px; margin: 15px 0; border-left: 4px solid var(--blue); border-radius: 7px; background: var(--blue-soft); }
+    .callout.green { background: var(--green-soft); border-color: var(--green); }
+    .callout.amber { background: var(--amber-soft); border-color: var(--amber); }
+    .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin: 14px 0; }
+    .flow > div { padding: 12px 14px; background: var(--blue-soft); border-radius: 10px; }
+    .flow > div:nth-child(3n + 2) { background: var(--violet-soft); }
+    .flow > div:nth-child(3n + 3) { background: var(--green-soft); }
+    .flow strong { display: block; font-size: 15px; }
+    .flow p { font-size: 14px; }
+    .loop-note { margin-top: -3px; color: var(--green); font-weight: 650; }
+    .score-widget { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 14px; padding: 14px; margin: 14px 0; background: var(--violet-soft); border-radius: 10px; }
+    .score-widget input[type="range"] { accent-color: var(--violet); }
+    .score-widget input[type="checkbox"] { width: auto; margin-inline-end: 7px; }
+    .score-widget .inline { display: block; }
+    #score-result { padding: 9px 13px; border: 1px solid #dfd3f4; background: #fff; border-radius: 8px; }
+    #score-result strong { display: block; color: var(--violet); font-size: 22px; }
+    .table { overflow-x: auto; margin: 13px 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--blue); background: #f3f7fd; }
+    #copy-status { min-height: 1.7em; position: fixed; bottom: 12px; right: 12px; background: var(--ink); color: #fff; padding: 2px 9px; border-radius: 5px; }
     #copy-status:empty { display: none; }
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 172px minmax(0, 1fr); }
+      .sidebar { padding: 23px 11px; }
+      .hero { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 630px) {
+      .layout { display: block; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 13px 17px; }
+      .sidebar-label, .sidebar .jump { display: none; }
+      .sidebar nav { display: flex; flex-wrap: wrap; }
+      .sidebar nav a { padding: 3px 7px; }
+      main { padding-top: 19px; }
+      .frames, .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .score-widget { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
-  <header>
-    <h1>ORCA V2 仿真与续训入门</h1>
-    <p>先在 MuJoCo 里打开手和方块，再让首轮模型演示。看清楚它在哪种起点失败之后，再选一组条件接着练。</p>
-    <code class="path" id="project-path">ORCA Hand 项目根目录</code>
-    <div class="actions">
-      <a href="./">查看训练目录</a>
-      <a href="runs/">查看本地运行记录</a>
-      <a href="README.md">环境安装说明</a>
-      <a href="../reports/2026-12-30-ORCA-V2翻方块PPO首轮实测.md">首轮实测报告</a>
-    </div>
-  </header>
-  <nav aria-label="本页步骤">
-    <a href="#folder">找到文件</a>
-    <a href="#viewer">打开 3D 仿真</a>
-    <a href="#training">接着训练</a>
-    <a href="#results">看结果</a>
-  </nav>
-  <main>
+  <div class="layout">
+  <aside class="sidebar">
+    <a href="#top" class="brand">ORCA V2</a>
+    <div class="sidebar-label">课程目录</div>
+    <nav aria-label="本页章节">
+      <a href="#folder">01　找到文件</a>
+      <a href="#viewer">02　打开 3D 仿真</a>
+      <a href="#basics">03　训练如何发生</a>
+      <a href="#training">04　自己开始训练</a>
+      <a href="#results">05　读懂训练结果</a>
+      <a href="#hardware">06　从模型接到真机</a>
+    </nav>
+    <div class="sidebar-label">本地文件</div>
+    <a class="jump" href="./">训练目录</a>
+    <a class="jump" href="runs/">运行记录</a>
+    <a class="jump" href="README.md">环境安装说明</a>
+  </aside>
+  <main id="top">
+    <header class="hero">
+      <div>
+        <h1>从打开仿真<br>到训练灵巧手</h1>
+        <p>打开 ORCA V2，观察一次翻方块，再自己训一个模型。最后沿着相机、模型、控制程序和串口，看看动作怎样传到舵机。</p>
+        <a class="begin" href="#folder">从文件夹开始</a>
+      </div>
+      <figure>
+        <img src="figures/cube-overview.webp" width="640" height="480" alt="ORCA V2 手掌托住已翻到红面朝上的方块">
+        <figcaption>本机 MuJoCo 仿真画面。首轮模型从侧面起点把红面翻到 11.8°。</figcaption>
+      </figure>
+    </header>
     <section id="folder">
       <h2>1. 从文件夹开始</h2>
+      <code class="path" id="project-path">ORCA Hand 项目根目录</code>
       <ol>
         <li>在资源管理器进入项目的 <code>training</code> 文件夹，双击 <code>打开ORCA仿真.cmd</code> 就能打开 3D 窗口。</li>
         <li>要运行下面的其他命令，按 <kbd>Win</kbd> + <kbd>X</kbd> 打开终端，使用 <strong>PowerShell</strong> 标签页。也可在资源管理器地址栏输入 <code>powershell</code> 后按回车。</li>
@@ -121,28 +191,92 @@
         </ul>
       </details>
     </section>
+    <section id="basics">
+      <h2>3. 电脑每轮到底在练什么</h2>
+      <p>把方块放到手里，目标是把红面翻到上方。红面朝上是 0°，朝侧边是 90°，朝下是 180°，所以角度越小越接近目标。</p>
+      <h3>拆开看一局真正成功的尝试</h3>
+      <p>下图是本机在固定种子 <code>30006</code> 下拍到的三个时刻。它从侧面起步。同一个模型从红面朝下起步时可能失败，所以评估需要多种摆法。</p>
+      <div class="frames">
+        <figure>
+          <img src="figures/cube-start.webp" width="640" height="480" loading="lazy" alt="方块放进 ORCA 掌心，红面朝侧边">
+          <figcaption><strong>开局 · 90°</strong>仿真把手和方块摆好，策略读取第一帧。</figcaption>
+        </figure>
+        <figure>
+          <img src="figures/cube-moving.webp" width="640" height="480" loading="lazy" alt="手指推动方块，红面已经大致朝上">
+          <figcaption><strong>第 28 步 · 24.9°</strong>红面更接近向上，仍需继续调手指。</figcaption>
+        </figure>
+        <figure>
+          <img src="figures/cube-goal.webp" width="640" height="480" loading="lazy" alt="第 74 步方块红面达到 15 度成功线之内">
+          <figcaption><strong>第 74 步 · 11.8°</strong>进入 15° 内且未掉落，仿真结束这一局。</figcaption>
+        </figure>
+      </div>
+      <h3>在这 74 步里，训练程序做了哪些事</h3>
+      <div class="flow" aria-label="一局训练与更新过程">
+        <div><strong>① 摆好手与方块</strong><p>指定朝向和位置，然后重置仿真。这个起点决定策略会练到哪些情况。</p></div>
+        <div><strong>② 读当前状态</strong><p>例如食指弯了多少、方块正在往哪边翻。这些数字合在一起叫观测。</p></div>
+        <div><strong>③ 给关节一个目标</strong><p>策略算出 17 个位置目标。每个仿真步推进 0.01 秒，再读实际发生了什么。</p></div>
+        <div><strong>④ 打分与判结束</strong><p>红面越朝上越有利；掉了扣分。成功、掉落或满 200 步时结束这局。</p></div>
+        <div><strong>⑤ 收集一批经历</strong><p>记录「状态、动作、奖励、下一步状态」。单局结束后会重摆方块，继续收集。</p></div>
+        <div><strong>⑥ 用 PPO 更新</strong><p>根据整段经历调整模型。新版再去试，达到本次步数后保存为 model.zip。</p></div>
+      </div>
+      <p class="loop-note">步骤 ② 到 ④ 会重复多次。步骤 ⑤ 到 ⑥ 是按一批经验做一次训练更新。</p>
+      <p class="callout">入门方案用两个仿真实例，各收集 256 步就凑成一批 512 步。两者合计跑 4,096 步，收集八批；每一批里可能发生多局。只打开 3D 播放窗口时，电脑是在执行已经学好的策略。</p>
+      <h3>亲手试一次奖惩</h3>
+      <p>把下面的角度拖到 90°、60° 和 10°，再试勾选「方块掉了」。这个小练习演示朝向分和掉落扣分。官方还给少量抬升奖励，这里按 0 计算。</p>
+      <div class="score-widget">
+        <div>
+          <label for="score-angle">红面与正上方的夹角</label>
+          <input id="score-angle" type="range" min="0" max="180" value="90">
+          <label class="inline"><input id="score-drop" type="checkbox">方块掉了</label>
+        </div>
+        <div id="score-result" aria-live="polite">
+          <strong id="score-value">+0.50</strong>
+          <span id="score-status">90° · 继续这一局</span>
+        </div>
+      </div>
+      <h3>换成你自己想做的任务，怎么定义</h3>
+      <p>假设你想让它「托住一个物体两秒」。写成程序前，先把下面四件事说明白，再按这个定义写场景和奖励。</p>
+      <div class="table"><table>
+        <thead><tr><th>先做决定</th><th>拿托住方块举例</th></tr></thead>
+        <tbody>
+          <tr><td>从哪里开始</td><td>掌心朝上，方块放在掌心；先固定位置，做通后再加位置变化。</td></tr>
+          <tr><td>允许做什么</td><td>手指移动，腕部先固定。每一步只允许一小段角度变化，避免策略靠猛甩过关。</td></tr>
+          <tr><td>怎样叫作成功</td><td>方块没掉，且连续两秒保持在掌心范围内。一次碰巧到位还要继续计时。</td></tr>
+          <tr><td>怎么给分和结束</td><td>每维持一小段时间给少量分，坚持满两秒给一次成功奖励。掉落结束本局，超时也结束。</td></tr>
+        </tbody>
+      </table></div>
+      <details>
+        <summary>想自己改奖惩规则，从哪里下手</summary>
+        <p>这份教程可以切换「到达目标时额外加分」。选择奖励试验后，训练时只有成功回合的最后一步额外加分一次，已有掉落与角度规则继续生效。试验结果用同一套官方标准打分。要改保持时间等任务规则，可以从 <code>training/train_cube.py</code> 里的 <code>GoalBonus</code> 看如何包一层训练逻辑，再参考官方 <code>task_envs.py</code> 的 <code>step</code>、<code>_get_reward</code> 和终止条件。先用一组小试跑确认成功、掉落、超时各自能按预期结束。</p>
+      </details>
+    </section>
     <section id="training">
-      <h2>3. 接着练一个薄弱场景</h2>
-      <p>「补偿训练」在这里指<strong>读取上次模型，用更多针对性样本继续训练</strong>。首轮最明显的薄弱点是红面朝下。可以保留这个朝向，让方块起始位置在水平两个方向各偏移最多 2 mm，看看练习后能否翻到正上方。</p>
-      <p>每个环境步里，策略先读取关节和方块状态，再给各关节下目标。仿真算出动作结果，官方任务按红面朝向、方块高度和是否掉落打分，PPO 用收集到的样本更新策略。</p>
+      <h2>4. 自己训练出第一个模型</h2>
       <ol>
-        <li>先选「试跑续训」走一遍。它会读取 200,704 步的模型，额外练 256 步，用来确认续训和保存能工作。评估训练效果时用后面的长跑结果。</li>
-        <li>再选「专项续训」练红面朝下。想练不同朝向时，改选「随机朝向」。每次生成带时间戳的新结果目录。</li>
-        <li>训练期间在 PowerShell 看步数和速度。训练完出现 <code>Run folder</code> 后，就可以用下方命令打开结果。</li>
+        <li>第一次选「从零训练 · 快速练习」，保持 4,096 步。把下方命令复制到 PowerShell。这里会从新建模型开始，所以首轮的 <code>model.zip</code> 即使没下载也能练。</li>
+        <li>终端先打印训练前的测试，再打印类似 <code>4,096 new steps (4,096 total)</code> 的进度。等到出现 <code>Run folder</code> 就完成了。短训练用于熟悉流程，成功率低时可继续完成回放和评估练习。</li>
+        <li>要拿自己的模型继续练，复制续训命令，把 <code>--resume-from</code> 后的路径换成刚才那个结果目录下的 <code>model.zip</code>。也能直接沿用页面默认的首轮模型。</li>
+        <li>把「总想翻失败的那个开局」多给模型练习，就是这里说的专项续训。红面朝下练不稳，可以让方块水平偏一点再练。想比较加分有没有用，复制两条配置相同的命令，只切换「红面朝下 + 位置扰动」与「同样的起点 + 成功加分」。</li>
       </ol>
       <div class="fields">
         <label>训练方案
           <select id="plan">
+            <option value="fresh-smoke">从零训练 · 快速练习</option>
+            <option value="fresh">从零训练 · 正式练习</option>
             <option value="smoke">试跑续训 · 256 步</option>
-            <option value="focus">专项续训 · 红面朝下</option>
+            <option value="fixed">专项续训 · 固定红面朝下</option>
+            <option value="focus">专项续训 · 红面朝下 + 位置扰动</option>
             <option value="varied">专项续训 · 随机朝向</option>
+            <option value="bonus">奖励试验 · 位置扰动 + 成功加分</option>
           </select>
         </label>
-        <label>额外训练步数 <input id="steps" type="number" min="1" step="1" required value="256"></label>
+        <label>本次训练步数 <input id="steps" type="number" min="1" step="1" required value="4096"></label>
+        <label>成功额外奖励 <input id="bonus" type="number" min="0" step="0.5" required value="0"></label>
+        <label>训练随机种子 <input id="seed" type="number" min="0" max="4294967293" step="1" required value="42"></label>
       </div>
       <p id="training-hint" class="muted" aria-live="polite"></p>
       <div class="command">
-        <header><span>从首轮 model.zip 续训</span><button type="button" data-copy="train-code">复制命令</button></header>
+        <header><span>运行训练并保存到新目录</span><button type="button" data-copy="train-code">复制命令</button></header>
         <pre><code id="train-code">正在生成 PowerShell 命令。</code></pre>
       </div>
       <details>
@@ -151,6 +285,8 @@
           <li><code>--resume-from</code> 选择起始模型。以后接着练第二轮，可以把这里的路径改成第二轮的 <code>model.zip</code>。</li>
           <li><code>--steps</code> 是本次额外训练的步数，实际会按一批完整采样向上取整。</li>
           <li><code>--train-start down</code> 从红面朝下开始。<code>random</code> 会随机初始朝向。<code>--xy-jitter-mm</code> 设定水平初始位置的扰动范围。</li>
+          <li><code>--goal-bonus</code> 设为 0 时用官方奖励。加分是训练规则，评估仍使用官方奖励和终止条件。</li>
+          <li><code>--seed</code> 控制训练随机过程。做一次只改一项的对照时，两组用同一个种子。想知道效果是否偶然，再换种子重做。</li>
           <li><code>--out</code> 指定新结果目录。使用旧目录名时脚本会停止并提示换名。</li>
         </ul>
       </details>
@@ -160,7 +296,15 @@
       </details>
     </section>
     <section id="results">
-      <h2>4. 打开结果，再决定练什么</h2>
+      <h2>5. 训练之后拿到什么</h2>
+      <div class="table"><table>
+        <thead><tr><th>文件</th><th>里面是什么</th><th>下一步怎么用</th></tr></thead>
+        <tbody>
+          <tr><td><code>model.zip</code></td><td>PPO 的模型参数和训练状态。</td><td>用回放脚本看它动作，用训练脚本从它继续练。</td></tr>
+          <tr><td><code>metrics.json</code></td><td>训练步数、耗时以及训练前后的评估。</td><td>用记事本看成功、掉落、超时和最接近目标的角度。</td></tr>
+          <tr><td><code>replay-*.gif</code></td><td>额外导出的画面。</td><td>用浏览器看过程。可用 <code>training/replay_cube.py</code> 生成。</td></tr>
+        </tbody>
+      </table></div>
       <ol>
         <li>双击结果目录里的 <code>metrics.json</code>，或者用记事本打开。看 <code>before_training</code> 和 <code>after_training</code>，分别表示本轮开始和结束时的表现。</li>
         <li>先比较 <code>nominal</code>（红面朝下）是否达到 15°，以及 <code>randomized</code>（随机起点）的成功次数和掉落次数。固定起点如果只测了 1 次，结果是一次演示；随机起点的统计来自多次评估。</li>
@@ -175,8 +319,78 @@
         <pre><code id="play-run" data-root>&amp; '.\training\.venv\Scripts\python.exe' '.\training\view_cube.py' --model (Join-Path $orcaRun 'model.zip')</code></pre>
       </div>
       <p class="muted">如果已关掉原标签页，先从 <a href="runs/">运行目录</a> 找到那一轮，再把 <code>$orcaRun</code> 设置为终端打印的目录路径，例如 <code>$orcaRun = 'D:\…\training\runs\resume-…'</code>。</p>
+      <h3>给自己的模型做一次独立考试</h3>
+      <p>下面用另外一批随机起点重测。<code>successes</code> 是成功数，<code>drops</code> 是掉落数，<code>timeouts</code> 是到时间仍没完成。可以给命令再加一个 <code>--model '另一个模型的路径'</code>，让两个模型做同一批题。累计奖励受回合长短影响，比较时先看任务是否成功和掉落了几次。</p>
+      <div class="command">
+        <header><span>测固定起点、向下时挪一点、随机朝向三组</span><button type="button" data-copy="evaluate-run">复制命令</button></header>
+        <pre><code id="evaluate-run" data-root>&amp; '.\training\.venv\Scripts\python.exe' '.\training\evaluate_cube.py' --model (Join-Path $orcaRun 'model.zip') --episodes 20 --seed 41000</code></pre>
+      </div>
+      <h3>本机对照实验怎么看</h3>
+      <p>四种做法都从同一个首轮模型追加约 10 万步。固定起点训练后，标准起点最佳角度从 63.89° 降到 25.90°，仍未进入 15°。在另一批 40 个随机起点里，成功次数从 11 次增加到 16 次，同时出现 4 次掉落。看模型时可以同时问两个问题，翻过去几次，和掉了几次。</p>
+      <div class="actions">
+        <a href="runs/lesson-v2/fixed/replay-down-30000.gif">看固定起点续训前后</a>
+        <a href="../reports/2026-12-30-ORCA-V2多组续训对照.md">查看完整对照表</a>
+      </div>
+    </section>
+    <section id="hardware">
+      <h2>6. 怎么接到自己的灵巧手</h2>
+      <div class="callout green"><strong>接上串口是在搭通信通道。</strong>运行时电脑打开模型文件，模型留在电脑里。真正经过串口的是舵机的目标和反馈。相机也接到电脑，走自己的数据通道。</div>
+      <div class="flow" aria-label="真机每个控制周期的数据流，从传感器到模型再到舵机">
+        <div><strong>① 手和相机 → 电脑</strong><p>舵机总线回传位置和故障；相机回传图像，用它估算方块位姿。</p></div>
+        <div><strong>② 电脑拼出 51 个数</strong><p>使用训练时的顺序、单位和坐标系。检查时间戳与数据是否过期。</p></div>
+        <div><strong>③ model.zip → 17 个输出</strong><p>电脑调用 PPO 的 <code>predict()</code>。输出是仿真定义的归一化关节目标。</p></div>
+        <div><strong>④ 换成实际关节角</strong><p>按名字对上关节，校正零点和方向，再限制范围、速度和目标变化量。</p></div>
+        <div><strong>⑤ orca_core → USB 转串口</strong><p>驱动把每个关节目标换成对应舵机的协议报文，发到 Windows 当前的 COM 口。</p></div>
+        <div><strong>⑥ 舵机动，下一步重算</strong><p>手指跟随目标；电脑再次读手与方块。发生故障时执行实测过的停机动作。</p></div>
+      </div>
+      <p class="loop-note">第 ⑥ 步的真实反馈回到第 ① 步，才让策略能根据方块有没有滑掉来调整。</p>
+      <h3>仿真读到的数据，在真机上从哪里来</h3>
+      <div class="table"><table>
+        <thead><tr><th>模型输入</th><th>仿真怎样获得</th><th>实机怎样获得</th></tr></thead>
+        <tbody>
+          <tr><td>34 个手部数值</td><td>17 项角度和 17 项角速度直接从 MuJoCo 读出。</td><td>读舵机状态，按校准关系估计关节角和速度。真实关节角可用相机或独立传感器复核。</td></tr>
+          <tr><td>13 个方块数值</td><td>3 项位置、4 项姿态、6 项速度从仿真状态直接取。</td><td>标定相机，跟踪方块，按连续帧计算速度，再转到仿真使用的坐标系。</td></tr>
+          <tr><td>4 个红面数值</td><td>取红面的三维朝向和它与竖直向上的对齐值。</td><td>根据带标记的方块姿态计算。红面被遮挡且位姿不可信时，控制程序需要识别失效。</td></tr>
+        </tbody>
+      </table></div>
+      <h3>把一项输出追到食指舵机</h3>
+      <p>实测首轮模型在红面朝下的第一帧，仿真食指根部 <code>right_i-mcp_actuator</code> 输出约 <strong>+0.496</strong>。这只是 −1 到 +1 之间的一个比例值。该仿真关节目标范围是 −25° 到 100°，用 <code>−25 + (0.496 + 1) ÷ 2 × 125</code> 换算后得到 <strong>约 68.5° 的仿真目标</strong>。</p>
+      <p>接到真机前，先将这个仿真关节名映射为本项目的 <code>index_mcp</code>，实测真机零点、正方向和可用范围，才能求出真机目标。当前本地配置把 <code>index_mcp</code> 映射到 <strong>ID 3</strong>。验收通过后，运行程序把校准后的目标交给 <code>orca_core</code> 的 <code>set_joint_positions()</code>，驱动再向 ID 3 发报文。表里 68.5° 是算给仿真的示例，实际目标由校准和限幅决定。</p>
+      <h3>先在电脑上看一次模型输出</h3>
+      <p>这条命令会打印一次仿真推理得到的 17 个目标和对应的执行器名。它可以帮助你理解控制程序将来要做的角度映射。</p>
+      <div class="command">
+        <header><span>查看首轮模型的单步输入与输出</span><button type="button" data-copy="inspect-policy">复制命令</button></header>
+        <pre><code id="inspect-policy" data-root>&amp; '.\training\.venv\Scripts\python.exe' '.\training\inspect_cube_policy.py' '.\training\runs\v2-cube-ppo-200k\model.zip' --show-input</code></pre>
+      </div>
+      <h3>从 Windows 查串口名称</h3>
+      <div class="command">
+        <header><span>查看已连接的串口设备，只枚举设备名称</span><button type="button" data-copy="list-ports">复制命令</button></header>
+        <pre><code id="list-ports">Get-PnpDevice -Class Ports -PresentOnly | Format-Table Status, FriendlyName -AutoSize</code></pre>
+      </div>
+      <h3>从现在这台电脑和手，还要做哪几关</h3>
+      <ol>
+        <li><strong>查口并复验手。</strong>项目历史接口为 FE-URT-2／CH343，曾在 <code>COM14</code> 以飞特 1 Mbps 扫到 ID 1–17。重新插入要查当前端口。复验 2 号舵机历史过流故障，确认张紧、零点、关节方向和限位。</li>
+        <li><strong>单独让相机看懂方块。</strong>手静止时，把方块摆成朝上、朝侧、朝下，验证程序分别算出约 0°、90°、180°，再试遮挡能否被识别。</li>
+        <li><strong>把模型和驱动接到同一个运行程序。</strong>让程序先读真实反馈和相机，组装模型输入，再把每一帧的模拟目标和限幅后的真机目标写进日志。这个阶段只看日志，检查各手指方向、单位与时序。</li>
+        <li><strong>通过干跑后再启用动作。</strong>先从单关节、低速限幅做起，再到多指和道具。实测整个循环的延迟；仿真每步是 10 ms，串口的 1 Mbps 并不表示相机加舵机一定能每 10 ms 更新。</li>
+      </ol>
+      <p class="callout amber"><strong>目前进度。</strong>训练、独立评估、仿真回放和模型输出检查已经跑通。这台实物还要核查硬件状态，接上方块感知和真机运行程序，再做现场联调。</p>
+      <details>
+        <summary>看懂将来真机程序的主循环</summary>
+        <pre><code>开始时：电脑加载 PPO 模型、相机标定数据和本手关节映射
+每次准备给舵机发目标前：
+  1. 读真实关节位置与速度，同时读相机算出的方块状态
+  2. 发现过期数据、通信失联或硬件故障，执行已验证的停机动作
+  3. 把状态整理成 51 个数，输入 model.predict()
+  4. 把 17 项输出映射成真机角度，再限幅、限速
+  5. 调用 orca_core 的关节接口，经当前 COM 口发给舵机
+  6. 下一次再读舵机和相机，用新状态重新计算</code></pre>
+        <p>项目当前将训练放在 <code>training\.venv</code>，舵机工具放在原来的 <code>orcahand</code> 环境。写实机程序时需要先验证同一个 Python 环境能加载模型和驱动，或者让推理与驱动进程通过带时间戳的数据接口连接。上面的流程是实机联调清单。</p>
+      </details>
+      <p><a href="ORCA真机部署入门.md">查看真机部署入门与逐项验收表</a></p>
     </section>
   </main>
+  </div>
   <div id="copy-status" role="status" aria-live="polite"></div>
   <script>
     const rootUrl = new URL('../', window.location.href);
@@ -199,20 +413,27 @@
     if (previewImage.complete && !previewImage.naturalWidth) preview.hidden = true;
 
     const plans = {
-      smoke: {steps: 256, rollout: 128, evals: 4, start: 'down', jitter: 2, hint: '快速验证续训流程。4 个随机评估起点只用于检查运行结果。'},
-      focus: {steps: 100000, rollout: 1024, evals: 32, start: 'down', jitter: 2, hint: '针对红面朝下失败进行追加训练。起点在水平面内略有变化，评估仍使用首轮的固定与随机条件。'},
-      varied: {steps: 100000, rollout: 1024, evals: 32, start: 'random', jitter: 5, hint: '用多种起始朝向及位置变化继续训练，适合检查策略在不同摆放条件下的表现。'}
+      'fresh-smoke': {steps: 4096, rollout: 256, evals: 4, start: 'down', jitter: 0, goal: 0, resume: false, hint: '新建一个模型，从红面朝下开始，完整练习训练、保存和播放。'},
+      fresh: {steps: 200000, rollout: 1024, evals: 32, start: 'down', jitter: 0, goal: 0, resume: false, hint: '新建模型，采用首轮的训练配置，得到自己的第一个正式模型。'},
+      smoke: {steps: 256, rollout: 128, evals: 4, start: 'down', jitter: 2, goal: 0, resume: true, hint: '快速验证续训流程。4 个随机评估起点用于检查运行结果。'},
+      fixed: {steps: 100000, rollout: 1024, evals: 32, start: 'down', jitter: 0, goal: 0, resume: true, hint: '固定红面朝下、位置固定。适合作为专项训练的对照。'},
+      focus: {steps: 100000, rollout: 1024, evals: 32, start: 'down', jitter: 2, goal: 0, resume: true, hint: '起始朝向仍为红面朝下，水平位置各偏移最多 2 mm。'},
+      varied: {steps: 100000, rollout: 1024, evals: 32, start: 'random', jitter: 5, goal: 0, resume: true, hint: '同时改变起始朝向和水平位置，练习不同摆放条件。'},
+      bonus: {steps: 100000, rollout: 1024, evals: 32, start: 'down', jitter: 2, goal: 30, resume: true, hint: '采用同样的红面朝下和 2 mm 扰动，成功时一次加 30 分。'}
     };
     const planChoice = document.getElementById('plan');
     const steps = document.getElementById('steps');
+    const bonus = document.getElementById('bonus');
+    const seed = document.getElementById('seed');
     const trainCode = document.getElementById('train-code');
     const trainCopy = document.querySelector('[data-copy="train-code"]');
     function updateTraining() {
       const plan = plans[planChoice.value];
       const hint = document.getElementById('training-hint');
-      trainCopy.disabled = !steps.validity.valid || !Number.isSafeInteger(steps.valueAsNumber);
+      trainCopy.disabled = !steps.validity.valid || !Number.isSafeInteger(steps.valueAsNumber) ||
+        !bonus.validity.valid || !seed.validity.valid;
       if (trainCopy.disabled) {
-        trainCode.textContent = '请输入大于零的整数步数。';
+        trainCode.textContent = '请检查训练步数、成功奖励和随机种子。';
         hint.textContent = plan.hint;
         return;
       }
@@ -222,21 +443,52 @@
         "$env:OMP_NUM_THREADS = '1'",
         "$env:MKL_NUM_THREADS = '1'",
         "$env:OPENBLAS_NUM_THREADS = '1'",
-        "$orcaRun = Join-Path (Get-Location).Path ('training\\runs\\resume-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))",
+        "$orcaRun = Join-Path (Get-Location).Path ('training\\runs\\" + (plan.resume ? 'resume' : 'fresh') +
+          "-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))",
         "& '.\\training\\.venv\\Scripts\\python.exe' -u '.\\training\\train_cube.py'" +
-          " --resume-from '.\\training\\runs\\v2-cube-ppo-200k\\model.zip'" +
+          (plan.resume ? " --resume-from '.\\training\\runs\\v2-cube-ppo-200k\\model.zip'" : '') +
           ' --steps ' + steps.valueAsNumber + ' --envs 2 --rollout ' + plan.rollout +
           ' --train-start ' + plan.start + ' --xy-jitter-mm ' + plan.jitter +
+          ' --seed ' + seed.valueAsNumber + ' --goal-bonus ' + bonus.valueAsNumber +
           ' --eval-episodes ' + plan.evals + ' --out $orcaRun',
         'if ($LASTEXITCODE -eq 0) { "Run folder: $orcaRun" }'
       ].join('\n');
     }
     planChoice.addEventListener('change', () => {
       steps.value = plans[planChoice.value].steps;
+      bonus.value = plans[planChoice.value].goal;
       updateTraining();
     });
-    steps.addEventListener('input', updateTraining);
+    [steps, bonus, seed].forEach((input) => input.addEventListener('input', updateTraining));
     updateTraining();
+
+    const scoreAngle = document.getElementById('score-angle');
+    const scoreDrop = document.getElementById('score-drop');
+    function showScore() {
+      const angle = scoreAngle.valueAsNumber;
+      const dropped = scoreDrop.checked;
+      const score = (1 + Math.cos(angle * Math.PI / 180)) / 2 - Number(dropped);
+      const state = dropped ? '掉落，本局结束' : angle <= 15 ? '达到目标，本局结束' : '继续这一局';
+      document.getElementById('score-value').textContent = (score >= 0 ? '+' : '') + score.toFixed(2);
+      document.getElementById('score-status').textContent = angle + '° · ' + state;
+      scoreAngle.setAttribute('aria-valuetext', angle + '度');
+    }
+    scoreAngle.addEventListener('input', showScore);
+    scoreDrop.addEventListener('change', showScore);
+    showScore();
+
+    const directoryLinks = [...document.querySelectorAll('.sidebar nav a')];
+    function markChapter() {
+      let current;
+      for (const link of directoryLinks) {
+        const section = document.querySelector(link.hash);
+        if (section.getBoundingClientRect().top <= 120) current = link;
+        link.removeAttribute('aria-current');
+      }
+      if (current) current.setAttribute('aria-current', 'location');
+    }
+    window.addEventListener('scroll', markChapter, {passive: true});
+    markChapter();
 
     const notice = document.getElementById('copy-status');
     let noticeTimeout;
