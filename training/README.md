@@ -34,3 +34,9 @@ $env:OPENBLAS_NUM_THREADS = '1'
 - 默认使用官方固定起点，红面朝下。也可用 `--train-start random` 随机化初始姿态并在 XY 方向添加 5 mm 范围的扰动。
 - 评估比较随机动作、训练前策略和训练后策略。每组包含一次官方固定起点，以及 `--eval-episodes` 个随机起点。随机起点由固定种子生成，三组使用同一批起点。
 - 成功采用官方的 15° 朝向阈值，同时排除掉落。官方环境一达到目标就结束回合，保持时间需另测。训练每次按完整 rollout 采样，实际步数可能略高于指定值。
+
+在支持 MuJoCo 离屏渲染的环境里，可以导出同一起点的训练前后对照 GIF。
+
+```powershell
+& .\training\.venv\Scripts\python.exe .\training\replay_cube.py training/runs/v2-cube-ppo-200k
+```

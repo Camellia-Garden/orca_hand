@@ -1,0 +1,74 @@
+{
+  "scene": "OrcaHandRightCubeOrientation(version='v2')",
+  "mujoco_version": "4.2.0",
+  "torch_version": "2.7.1+cpu",
+  "seed": 42,
+  "device": "cpu",
+  "envs": 2,
+  "train_start": "down",
+  "rollout_steps_per_env": 1024,
+  "requested_steps": 200000,
+  "trained_steps": 200704,
+  "training_seconds": 162.03,
+  "steps_per_second": 1238.68,
+  "random_actions": {
+    "nominal": {
+      "episodes": 1,
+      "successes": 0,
+      "drops": 0,
+      "timeouts": 1,
+      "mean_steps": 200.0,
+      "mean_return": 122.883,
+      "mean_best_angle_deg": 31.72
+    },
+    "randomized": {
+      "episodes": 32,
+      "successes": 10,
+      "drops": 4,
+      "timeouts": 18,
+      "mean_steps": 160.47,
+      "mean_return": 86.815,
+      "mean_best_angle_deg": 32.7
+    }
+  },
+  "before_training": {
+    "nominal": {
+      "episodes": 1,
+      "successes": 0,
+      "drops": 0,
+      "timeouts": 1,
+      "mean_steps": 200.0,
+      "mean_return": 29.549,
+      "mean_best_angle_deg": 131.18
+    },
+    "randomized": {
+      "episodes": 32,
+      "successes": 0,
+      "drops": 0,
+      "timeouts": 32,
+      "mean_steps": 200.0,
+      "mean_return": 104.087,
+      "mean_best_angle_deg": 78.52
+    }
+  },
+  "after_training": {
+    "nominal": {
+      "episodes": 1,
+      "successes": 0,
+      "drops": 0,
+      "timeouts": 1,
+      "mean_steps": 200.0,
+      "mean_return": 79.113,
+      "mean_best_angle_deg": 63.89
+    },
+    "randomized": {
+      "episodes": 32,
+      "successes": 6,
+      "drops": 0,
+      "timeouts": 26,
+      "mean_steps": 180.16,
+      "mean_return": 89.656,
+      "mean_best_angle_deg": 55.21
+    }
+  }
+}
